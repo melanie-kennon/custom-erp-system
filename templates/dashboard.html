@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Blue Ridge Supply Co. ERP Demo{% endblock %}
+{% block content %}
+<h1 class="mb-1">Dashboard</h1>
+<p class="text-muted">Blue Ridge Supply Co. — fictional general store. All figures come from the demo sample data.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Customers</p><h3>{{ stats.customers }}</h3></div></div></div>
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Products</p><h3>{{ stats.products }}</h3></div></div></div>
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Sales revenue</p><h3>{{ stats.revenue|money }}</h3></div></div></div>
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Inventory value</p><h3>{{ stats.inventory_value|money }}</h3></div></div></div>
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Open invoices</p><h3>{{ stats.open_invoices }}</h3></div></div></div>
+  <div class="col-md-2"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Outstanding</p><h3>{{ stats.outstanding|money }}</h3></div></div></div>
+</div>
+<p class="text-muted small">{{ stats.sales }} sales recorded &middot; {{ stats.invoices }} invoices in total &middot; {{ stats.low_stock_count }} products low on stock</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Sales by month</h5>
+      <canvas id="monthChart"></canvas>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Sales by category</h5>
+      <canvas id="categoryChart"></canvas>
+    </div></div>
+  </div>
+</div>
+<script>
+new Chart(document.getElementById('monthChart'), {
+  type: 'bar',
+  data: { labels: {{ by_month|map(attribute='month')|list|tojson }},
+    datasets: [{ label: 'Revenue', data: {{ by_month|map(attribute='total')|list|tojson }}, backgroundColor: '#0d6efd' }] },
+  options: { responsive: true }
+});
+new Chart(document.getElementById('categoryChart'), {
+  type: 'doughnut',
+  data: { labels: {{ by_category|map(attribute='category')|list|tojson }},
+    datasets: [{ data: {{ by_category|map(attribute='total')|list|tojson }},
+      backgroundColor: ['#0d6efd', '#198754', '#ffc107', '#6f42c1'] }] },
+  options: { responsive: true }
+});
+</script>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Low stock alerts</h5>
+      {% if low_stock %}
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Product</th><th>Stock</th><th>Reorder at</th></tr></thead>
+        <tbody>
+        {% for p in low_stock %}
+          <tr><td>{{ p.name }}</td><td><span class="badge bg-danger">Low stock — {{ p.stock }} left</span></td><td>{{ p.reorder_level }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="mb-0">No products are low on stock.</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Recent sales</h5>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Date</th><th>Customer</th><th>Total</th></tr></thead>
+        <tbody>
+        {% for s in recent_sales %}
+          <tr><td>{{ s.sale_date }}</td><td>{{ s.customer_name }}</td><td>{{ s.total|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h5 class="mt-4">Overdue invoices</h5>
+      {% if overdue %}
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Amount</th></tr></thead>
+        <tbody>
+        {% for i in overdue %}
+          <tr><td>#{{ i.id }}</td><td>{{ i.customer_name }}</td><td>{{ i.due_date }}</td><td>{{ i.total|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p class="mb-0">No overdue invoices.</p>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

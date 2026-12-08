@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Sales — Blue Ridge Supply Co. ERP Demo{% endblock %}
+{% block content %}
+<h1 class="mb-1">Sales</h1>
+<p class="text-muted">Every sale decrements stock. Each sale below shows its customer, date, line items and total.</p>
+<a class="btn btn-primary mb-3" href="{{ url_for('new_sale') }}">Record a sale</a>
+{% for item in items %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h5 class="mb-1">Sale #{{ item.sale.id }} — {{ item.sale.customer_name }}</h5>
+  <p class="text-muted small mb-2">{{ item.sale.sale_date }} &middot; Total: <strong>{{ item.sale.total|money }}</strong></p>
+  <table class="table table-sm mb-0">
+    <thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead>
+    <tbody>
+    {% for li in item['items'] %}
+      <tr><td>{{ li.product_name }}</td><td>{{ li.qty }}</td><td>{{ li.unit_price|money }}</td><td>{{ (li.qty * li.unit_price)|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endfor %}
+{% endblock %}

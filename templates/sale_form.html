@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Record a sale — Blue Ridge Supply Co. ERP Demo{% endblock %}
+{% block content %}
+<h1 class="mb-3">Record a sale</h1>
+<p class="text-muted">Pick a customer and up to three product lines. Stock is checked and decremented when the sale is saved.</p>
+<form method="post" class="col-md-8">
+  <div class="row mb-3">
+    <div class="col-md-6"><label class="form-label">Customer</label>
+      <select class="form-select" name="customer_id" required>
+        {% for c in customers %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="col-md-6"><label class="form-label">Sale date</label>
+      <input class="form-control" type="date" name="sale_date" value="2026-12-07"></div>
+  </div>
+  {% for i in (1, 2, 3) %}
+  <div class="row mb-2">
+    <div class="col-md-8"><label class="form-label">Product {{ i }}</label>
+      <select class="form-select" name="product_{{ i }}">
+        <option value="">— none —</option>
+        {% for p in products %}<option value="{{ p.id }}">{{ p.name }} — {{ p.price|money }} ({{ p.stock }} in stock)</option>{% endfor %}
+      </select></div>
+    <div class="col-md-4"><label class="form-label">Qty</label>
+      <input class="form-control" type="number" name="qty_{{ i }}" min="0" value="0"></div>
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary mt-2" type="submit">Save sale</button>
+  <a class="btn btn-outline-secondary mt-2" href="{{ url_for('sales') }}">Cancel</a>
+</form>
+{% endblock %}

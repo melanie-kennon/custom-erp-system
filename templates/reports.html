@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Reports — Blue Ridge Supply Co. ERP Demo{% endblock %}
+{% block content %}
+<h1 class="mb-1">Reports</h1>
+<p class="text-muted">All figures come from the demo sample data.</p>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Total sales revenue</p><h3>{{ revenue|money }}</h3></div></div></div>
+  <div class="col-md-3"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Total invoiced</p><h3>{{ invoice_total|money }}</h3></div></div></div>
+  <div class="col-md-3"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Paid</p><h3>{{ paid|money }}</h3></div></div></div>
+  <div class="col-md-3"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Outstanding balance</p><h3>{{ outstanding|money }}</h3></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card stat-card shadow-sm"><div class="card-body">
+    <p class="text-muted mb-1">Inventory value</p><h3>{{ inventory_value|money }}</h3></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Sales by product</h5>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Product</th><th>Category</th><th>Qty sold</th><th>Revenue</th></tr></thead>
+        <tbody>
+        {% for r in by_product %}
+          <tr><td>{{ r.name }}</td><td>{{ r.category }}</td><td>{{ r.qty }}</td><td>{{ r.total|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm"><div class="card-body">
+      <h5>Sales by category</h5>
+      <table class="table table-sm mb-3">
+        <thead><tr><th>Category</th><th>Qty sold</th><th>Revenue</th></tr></thead>
+        <tbody>
+        {% for r in by_category %}
+          <tr><td>{{ r.category }}</td><td>{{ r.qty }}</td><td>{{ r.total|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h5>Inventory value by category</h5>
+      <table class="table table-sm mb-0">
+        <thead><tr><th>Category</th><th>Products</th><th>Units</th><th>Value</th></tr></thead>
+        <tbody>
+        {% for r in stock_by_category %}
+          <tr><td>{{ r.category }}</td><td>{{ r.products }}</td><td>{{ r.units }}</td><td>{{ r.value|money }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Invoices — Blue Ridge Supply Co. ERP Demo{% endblock %}
+{% block content %}
+<h1 class="mb-1">Invoices</h1>
+<p class="text-muted">Paid so far: <strong>{{ paid|money }}</strong> &middot; Outstanding: <strong>{{ outstanding|money }}</strong></p>
+<p class="small text-muted">Demo — no payment taken. Marking an invoice paid only updates the record; there are no card fields anywhere in this demo.</p>
+<a class="btn btn-primary mb-3" href="{{ url_for('new_invoice') }}">Create invoice</a>
+{% for item in items %}
+<div class="card shadow-sm mb-3"><div class="card-body">
+  <h5 class="mb-1">Invoice #{{ item.invoice.id }} — {{ item.invoice.customer_name }}
+    {% if item.invoice.status == 'Paid' %}<span class="badge bg-success">Paid</span>
+    {% elif item.invoice.status == 'Overdue' %}<span class="badge bg-danger">Overdue</span>
+    {% else %}<span class="badge bg-warning text-dark">Unpaid</span>{% endif %}
+  </h5>
+  <p class="text-muted small mb-2">Issued {{ item.invoice.invoice_date }} &middot; Due {{ item.invoice.due_date }} &middot; Total: <strong>{{ item.invoice.total|money }}</strong></p>
+  <table class="table table-sm mb-2">
+    <thead><tr><th>Product</th><th>Qty</th><th>Unit price</th><th>Line total</th></tr></thead>
+    <tbody>
+    {% for li in item['items'] %}
+      <tr><td>{{ li.product_name }}</td><td>{{ li.qty }}</td><td>{{ li.unit_price|money }}</td><td>{{ (li.qty * li.unit_price)|money }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if item.invoice.status != 'Paid' %}
+  <form method="post" action="{{ url_for('pay_invoice', invoice_id=item.invoice.id) }}" class="d-inline">
+    <button class="btn btn-sm btn-success" type="submit">Mark paid</button>
+  </form>
+  {% endif %}
+</div></div>
+{% endfor %}
+{% endblock %}
